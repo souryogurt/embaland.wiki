@@ -1,68 +1,68 @@
 Welcome to the embaland wiki!
-![class diagran](https://www.plantuml.com/plantuml/svg/VLJBRgCm5DtxAopDXgZ9PcQ7egfCGbMa94X0gqutbaDkHcu98DjaLFNnxMDZG-pqiRFFVPnpxZLS2Kcvx0uLGcL5XS1ms18E-nU4PxXikbg6cChcm4h2QadsLCXVFn5-nwncCfZeqr-m1rjAsau6mvb31LJ09CJRfgdGcqiZdrkOpvK0oShBIznJslmGdpNmAvlj8vHI5Vp0BUMWHPvWZGgma3hekwOAHrA4Bup-0PXefFVXDxh0saiVfRjTy96h3-sWCZcF3Qi3oze3IleHLEmDMJju_ZgRkHIEALM4UqiL4_9SnvbSqz24-vw3LmHrTx334rtLTupNlqb-krZ4UMukSPQb6Kbl2v9UaviqByWwNgVP7pUQR98YYLR9GrGawOPSHyagNle9Togy9F5z4MURQ4Lkeiro5VkBOhLQRrs2MUwngvve7UAxfyJY6csLKZLMuCRpUBLlwmG4NdWIEZRrY4eEL49mQZxr9DXL2ScRv-2B2GwvheMHK7ju7rZSx2d-HfZXqRiTLtzowD0S6Vnh6oxDf4J7zxG4FQhS73MgyaBFasFR5pIMJRtc7sPcloxpVDNZtfaf-ooV6N86vp4WTAMwgF_9Vm00)
+![class diagran](https://www.plantuml.com/plantuml/svg/RLHDQ-Cm4BthLmZsuh2Ro-wo1n5AJUDIGng3xOPsbqKezcHHuoyiAKjfqzzUIPRjkCd5ZDvetdipO_jQIDPALHO8PGKJ0hUmUqLuZhDQLP9W9kkIPvHNakwOa3--8_oEUSMbDpFHFt11ewJNGW5C034Sr1rc16_hka37db--DB1OQ5N9iwihRBKk5OuLzVOPCgalVi4DQy6uwY232D17_J2neIRsQKxMv0ZD36RjdfORspR3yjoRibiuXwBBFzUyydenYsYN1z398zAkyU9jFkzvdMzz4LlN1HSJpsVEZgXBMXRJ389AbNeQGXMM8tcukGcI1E4WZgEOHWyfZMxfNPIaz3wuZ-AdFXEkmpJqL-5lFmsZDRtrmrMm79CRdLhIu34DuhM_edV-UhaAnadpIk-bog3Roa4LUrOHlDc73ZTeertfAK5Bnj2z2NG0l3-radylNPqHrnR2Nt7M0fFWdGjzmvQWzqC6PvFo78HiwnVlqm3xktrNWxPfwxqNXN8xqZgzqV05lqTa5chtF3Rk90uS_ZTrAxl12TNkc76zsITTQD29u4dtduoS5pjplGOPr2R3S9-DULlDeShr5YGlGPSIhFJt--idbQVTd4niO4G8NUjI_Jlu0000)
 ```
 @startuml
 
-class emb_ref{
+class ref{
  - count: atomic_int_fast32
  ~ init()
  ~ get()
- ~ emb_ref_put(emb_ref_release): bool
+ ~ put(release: ref_release): bool
 }
 
-class emb_type<<static>> {
- - release: emb_ref_release
+class type<<static>> {
+ - release: ref_release
 }
 
-class emb_object{
- # parent: emb_object
- # set: emb_set
- # type: emb_type
- + init(emb_type)
- + get(): emb_object
- + put()
- + add(parent: emb_object)
- + del()
- + join(emb_set)
- + leave()
+class object{
+ # parent: object
+ # set: set
+ # type: type
+ # init(type: type)
+ # get(): object
+ # put()
+ # add(parent: object)
+ # del()
+ # join(set: set)
+ # leave()
 }
-emb_ref <|-- emb_object
+ref <|-- object
 
-class emb_set {
- # list: emb_object
- + init(emb_type)
+class set {
+ # list: object
+ # init(type: type)
 }
-emb_object <|--emb_set
+object <|--set
 
-enum emb_result {
- EMB_SUCCESS
- EMB_ERROR_OUT_OF_HOST_MEMORY
- EMB_ERROR_INITIALIZATION_FAILED
- EMB_ERROR_INVALID_EXTERNAL_HANDLE
+enum result {
+ SUCCESS
+ ERROR_OUT_OF_HOST_MEMORY
+ ERROR_INITIALIZATION_FAILED
+ ERROR_INVALID_EXTERNAL_HANDLE
 }
 
-class emb_instance {
+class instance {
  - vulkan: VkInstance
- - presenter: emb_presenter
- ~ get_presenter(emb_presenter): emb_result
- + create(VkInstance, emb_instance)
+ - presenter: presenter
+ ~ get_presenter([out]presenter: presenter): result
+ + create(vulkan: VkInstance, [out]instance: instance): result
  + destroy()
 }
-emb_object <|--emb_instance
+object <|--instance
 
-class emb_presenter {
- ~ create(emb_instance, emb_presenter): emb_result
+class presenter {
+ ~ create(emb: instance, [out]presenter:presenter): result
 }
-emb_set <|-- emb_presenter
+set <|-- presenter
 
-class emb_viewport {
+class viewport {
  - surface: VkSurface
- - emb: emb_instance
- + create(emb_instance, VkSurface, emb_viewport): emb_result
+ - emb: instance
+ + create(emb: instance, surface: VkSurface, [out]viewport: viewport): result
  + release()
- + render(emb: emb_instance): emb_result
+ + render(timeout: uint64_t): result
 }
-emb_object <|-- emb_viewport
+object <|-- viewport
 
 @enduml
 ```
